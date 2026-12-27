@@ -38,12 +38,12 @@ export default function Home(){
     </div>
     <div className="home-initiative-grid">
      {focus.map(({id,icon:Icon,headline,text})=>{const item=initiatives.find(i=>i.id===id)!;return <a className={"home-initiative home-initiative-"+id} href={"/initiatives#"+id} key={id}>
-      <Image file={item.image} alt={"Illustrative scene of "+item.title.toLowerCase()} className="home-initiative-photo"/>
+      <Image file={item.image} alt={item.photo.alt} width={item.photo.width} height={item.photo.height} className="home-initiative-photo"/>
       <div className="home-initiative-shade"/>
       <div className="home-initiative-content"><span className="home-initiative-icon"><Icon size={20} strokeWidth={1.7}/></span><p className="home-initiative-category">{item.title}</p><h3>{headline}</h3><p className="home-initiative-description">{text}</p></div>
      </a>})}
     </div>
-    <p className="home-media-note">Initiative images are illustrative.</p>
+    <p className="home-media-note">Illustrative photographs represent our areas of focus; they are not records of foundation activities.</p>
    </div>
   </section>
 
