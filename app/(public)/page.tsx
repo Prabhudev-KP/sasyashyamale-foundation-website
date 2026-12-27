@@ -76,15 +76,18 @@ export default function Home(){
 
   <section className="container home-involve">
    <div className="home-involve-main">
-    <Sprout size={38} strokeWidth={1.4}/>
-    <h2>Be part of something good.</h2>
-    <p>Bring your time, ideas or support to our shared purpose.</p>
+    <div className="home-involve-copy">
+     <div className="home-involve-title"><Sprout size={27} strokeWidth={1.6} aria-hidden="true"/><h2>Be part of something good.</h2></div>
+     <p>Bring your time, ideas or support to our shared purpose.</p>
+    </div>
     <a href="/contact?topic=Volunteering" className="button accent home-button">Get involved</a>
    </div>
    <div className="home-involve-blog">
-    <p className="home-label">Stay connected</p>
-    <h3>News and stories</h3>
-    <p>Follow the foundation’s updates and perspectives.</p>
+    <div className="home-involve-copy">
+     <p className="home-label">Stay connected</p>
+     <h3>News and stories</h3>
+     <p>Follow the foundation’s updates and perspectives.</p>
+    </div>
     <a href="/blog" className="home-inline-link">Explore our blog</a>
    </div>
   </section>
