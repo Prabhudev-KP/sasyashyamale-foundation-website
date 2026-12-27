@@ -1,5 +1,6 @@
 import { BookOpen, HeartHandshake, Leaf, UsersRound, Sprout } from "lucide-react";
 import { Image } from "@/components/foundation/Public";
+import HomeHero from "@/components/foundation/HomeHero";
 import { initiatives } from "@/lib/foundation";
 
 const focus = [
@@ -11,27 +12,12 @@ const focus = [
 
 export default function Home(){
  return <div className="home-v2">
-  <section className="home-hero" aria-labelledby="home-title">
-   <Image file="home-hero" className="home-hero-photo" alt="Illustrative photograph of hands nurturing a young tree seedling in a green woodland" eager width={1536} height={1024}/>
-   <div className="home-hero-shade"/>
-   <div className="home-hero-content container">
-    <div className="home-hero-inner">
-     <p className="home-kicker"><span/> People. Purpose. Planet.</p>
-     <h1 id="home-title">A future we<br/> <em>grow together.</em></h1>
-     <p className="home-hero-description">Working towards a world where every person has the opportunity to thrive, communities stand together, and nature is cared for.</p>
-     <div className="home-hero-actions">
-      <a href="/initiatives" className="button accent home-button">Explore our work</a>
-      <a href="/contact?topic=Volunteering" className="home-hero-secondary">Get involved</a>
-     </div>
-    </div>
-    <span className="home-hero-credit">Illustrative image</span>
-   </div>
-  </section>
+  <HomeHero/>
 
-  <div className="container home-work-bar" aria-label="Our areas of focus">
-   <div className="work-bar-intro">Our areas<br/>of focus</div>
+  <nav className="container home-work-bar" aria-labelledby="home-work-label">
+   <h2 className="work-bar-intro" id="home-work-label">Our areas of focus</h2>
    {focus.map(({id,icon:Icon})=>{const item=initiatives.find(i=>i.id===id)!;return <a key={id} href={"/initiatives#"+id}><Icon size={25} strokeWidth={1.6}/><span>{item.title}</span></a>})}
-  </div>
+  </nav>
 
   <section className="container home-intro">
    <div className="home-intro-title">
