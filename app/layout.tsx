@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+export const viewport: Viewport = {width:"device-width",initialScale:1};
 export const metadata: Metadata = {
  title:{default:"Sasya Shyamale Foundation | People. Purpose. Planet.",template:"%s | Sasya Shyamale Foundation"},
  description:"A foundation focused on education, community development, social welfare and environmental care.",
