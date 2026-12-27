@@ -1,0 +1,1 @@
+export default function NotFound(){return <main className="auth-page"><div className="auth-card"><h1>Page not found.</h1><p>The requested page could not be found.</p><a className="button" href="/">Return home</a></div></main>}
