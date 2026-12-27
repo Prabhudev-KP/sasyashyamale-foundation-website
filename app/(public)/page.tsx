@@ -1,20 +1,106 @@
-import { ArrowDown,Leaf,HeartHandshake,UsersRound,Sprout } from "lucide-react";
-import { FocusCards, Image, SectionTitle, JoinCTA } from "@/components/foundation/Public";
-export default function Home(){return <>
-<section className="container hero-section">
- <div className="hero-grid"><div className="hero-copy">
- <p className="eyebrow"><i/> People. Purpose. Planet.</p>
- <h1>Growing hope.<br/><em>Nurturing change.</em></h1>
- <p>Building a more compassionate, inclusive and sustainable future through education, community development, social welfare and environmental care.</p>
- <div className="actions"><a href="/initiatives" className="button">Explore our work</a><a href="/about" className="button outline">Our story</a></div>
- <div className="hero-note"><Sprout size={21}/> A foundation for people and the planet.</div>
- </div><div className="hero-media"><Image file="hero" alt="Illustration of hands planting a seedling in a green landscape" eager width={1500} height={844}/><div className="image-credit">Illustrative image</div><div className="hero-caption"><span>From small beginnings</span><strong>Meaningful change grows.</strong></div></div></div>
- <div className="purpose-bar"><div><Leaf/><span>Environmental care</span></div><div><UsersRound/><span>Inclusive communities</span></div><div><HeartHandshake/><span>Compassion in action</span></div></div>
-</section>
-<section className="container section intro-section"><div><p className="eyebrow">About the foundation</p><h2>People at the heart.<br/>Nature in our roots.</h2></div><div><p className="lead">Every person deserves dignity, opportunity and a sense of belonging. We bring shared purpose and practical action together to support people and care for our natural world.</p><a className="text-link" href="/about">Learn about our mission</a></div></section>
-<section className="container section work-section"><SectionTitle label="Our initiatives" title="Four paths. One purpose." copy="Explore the areas where we aspire to make a lasting difference." link={{href:"/initiatives",label:"View all initiatives"}}/><FocusCards/><p className="media-note">Images in the initiative cards are illustrative.</p></section>
-<section className="container section"><div className="mission-grid"><div className="mission-image"><Image file="hero-community" alt="Illustration of people tending a community garden" width={1500} height={844}/><span className="image-credit">Illustrative image</span></div><div className="mission-copy"><p className="eyebrow">What guides us</p><h2>Rooted in purpose.</h2><div className="mission-item"><h3>Our mission</h3><p>To empower people and communities through inclusive opportunities, compassionate support and responsible environmental action.</p></div><div className="mission-item"><h3>Our vision</h3><p>A world where everyone can thrive, communities stand together, and nature is cared for across generations.</p></div><a className="text-link" href="/about">Discover our values</a></div></div></section>
-<section className="container section"><SectionTitle label="From the gallery" title="Care in action." copy="Moments shared by the foundation." link={{href:"/gallery",label:"Explore the gallery"}}/><div className="home-gallery"><a href="/gallery" className="photo-card"><Image file="lamp" width={960} height={720} alt="Guests gather for ceremonial lamp lighting"/><div><h3>Lighting the lamp</h3><p>Community activity</p></div></a><a href="/gallery" className="photo-card small-photo"><div className="small-photo-wrap"><Image file="sapling" width={206} height={206} alt="Volunteer watering a young sapling"/></div><div><h3>Caring for a sapling</h3><p>Environment · original thumbnail</p></div></a><div className="story-card"><Sprout size={34}/><h3>Stories worth sharing.</h3><p>Explore updates and perspectives from the foundation as new stories are published.</p><a href="/blog" className="button outline">Visit the blog</a></div></div></section>
-<section className="container section partners-home"><SectionTitle label="Our partners" title="Better together." link={{href:"/partners",label:"Meet our partners"}}/><div className="partner-strip"><a href="/partners#plantation"><img src="/images/enterprise-logo.webp" alt="Sasya Shyamale Enterprises" loading="lazy"/><div><strong>Sasya Shyamale Enterprises</strong><span>Plantation partner</span></div></a><a href="/partners#storage"><img src="/images/urban-logo.webp" alt="Urban Self Storage" loading="lazy"/><div><strong>Urban Self Storage</strong><span>Storage & logistics partner</span></div></a></div></section>
-<JoinCTA/>
-</>}
+import { BookOpen, HeartHandshake, Leaf, UsersRound, Sprout } from "lucide-react";
+import { Image } from "@/components/foundation/Public";
+import { initiatives } from "@/lib/foundation";
+
+const focus = [
+ { id: "environment", icon: Leaf, headline: "Protect our natural world", text: "Nurturing greener spaces and responsible stewardship." },
+ { id: "education", icon: BookOpen, headline: "Open doors to learning", text: "Supporting education and opportunities to grow." },
+ { id: "community", icon: UsersRound, headline: "Build stronger communities", text: "Encouraging skills, participation and shared opportunity." },
+ { id: "welfare", icon: HeartHandshake, headline: "Care for one another", text: "Promoting dignity, inclusion and compassionate support." },
+];
+
+export default function Home(){
+ return <div className="home-v2">
+  <section className="home-hero" aria-labelledby="home-title">
+   <Image file="home-hero" className="home-hero-photo" alt="Illustrative photograph of hands nurturing a young tree seedling in a green woodland" eager width={1536} height={1024}/>
+   <div className="home-hero-shade"/>
+   <div className="home-hero-content container">
+    <div className="home-hero-inner">
+     <p className="home-kicker"><span/> People. Purpose. Planet.</p>
+     <h1 id="home-title">A future we<br/> <em>grow together.</em></h1>
+     <p className="home-hero-description">Working towards a world where every person has the opportunity to thrive, communities stand together, and nature is cared for.</p>
+     <div className="home-hero-actions">
+      <a href="/initiatives" className="button accent home-button">Explore our work</a>
+      <a href="/contact?topic=Volunteering" className="home-hero-secondary">Get involved</a>
+     </div>
+    </div>
+    <span className="home-hero-credit">Illustrative image</span>
+   </div>
+  </section>
+
+  <div className="container home-work-bar" aria-label="Our areas of focus">
+   <div className="work-bar-intro">Our areas<br/>of focus</div>
+   {focus.map(({id,icon:Icon})=>{const item=initiatives.find(i=>i.id===id)!;return <a key={id} href={"/initiatives#"+id}><Icon size={25} strokeWidth={1.6}/><span>{item.title}</span></a>})}
+  </div>
+
+  <section className="container home-intro">
+   <div className="home-intro-title">
+    <p className="home-label">Sasya Shyamale Foundation</p>
+    <h2>Small steps.<br/><em>Meaningful change.</em></h2>
+   </div>
+   <div className="home-intro-copy">
+    <p>We believe opportunity, dignity and a healthy environment go hand in hand. Our focus is to make a positive difference through education, community development, social welfare and care for our planet.</p>
+    <a href="/about" className="home-inline-link">Discover our story</a>
+   </div>
+  </section>
+
+  <section className="home-focus-section">
+   <div className="container">
+    <div className="home-section-heading">
+     <div><p className="home-label">Our initiatives</p><h2>Hope takes many forms.</h2></div>
+     <a href="/initiatives" className="button outline home-button">All initiatives</a>
+    </div>
+    <div className="home-initiative-grid">
+     {focus.map(({id,icon:Icon,headline,text})=>{const item=initiatives.find(i=>i.id===id)!;return <a className={"home-initiative home-initiative-"+id} href={"/initiatives#"+id} key={id}>
+      <Image file={item.image} alt={"Illustrative scene of "+item.title.toLowerCase()} className="home-initiative-photo"/>
+      <div className="home-initiative-shade"/>
+      <div className="home-initiative-content"><span className="home-initiative-icon"><Icon size={20} strokeWidth={1.7}/></span><p className="home-initiative-category">{item.title}</p><h3>{headline}</h3><p className="home-initiative-description">{text}</p></div>
+     </a>})}
+    </div>
+    <p className="home-media-note">Initiative images are illustrative.</p>
+   </div>
+  </section>
+
+  <section className="container home-activity">
+   <div className="home-activity-copy">
+    <p className="home-label">From our gallery</p>
+    <h2>Moments that<br/>bring us together.</h2>
+    <p>Discover photographs shared by the foundation and follow our journey through community stories and activities.</p>
+    <a href="/gallery" className="button home-button">View the gallery</a>
+   </div>
+   <a href="/gallery" className="home-activity-main">
+    <Image file="lamp" width={960} height={720} alt="Guests gather on stage for a ceremonial lamp lighting"/>
+    <div><h3>Lighting the lamp</h3><span>Community development</span></div>
+   </a>
+   <a href="/gallery" className="home-activity-small">
+    <div className="home-activity-thumbnail"><Image file="sapling" width={206} height={206} alt="Volunteer watering a young sapling outdoors"/></div>
+    <div><h3>Caring for a sapling</h3><span>Environment</span></div>
+   </a>
+  </section>
+
+  <section className="home-partner-section">
+   <div className="container home-partner-grid">
+    <div><p className="home-label">Our partner</p><h2>Stronger together.</h2><p>Collaboration helps give our work the practical support it needs.</p></div>
+    <a href="/partners#storage" className="home-partner-card">
+      <img src="/images/urban-logo.webp" alt="Urban Self Storage" width={420} height={73} loading="lazy"/>
+      <div><h3>Urban Self Storage</h3><p>Storage & logistics partner</p><span className="home-inline-link">Learn about our partner</span></div>
+    </a>
+   </div>
+  </section>
+
+  <section className="container home-involve">
+   <div className="home-involve-main">
+    <Sprout size={38} strokeWidth={1.4}/>
+    <h2>Be part of something good.</h2>
+    <p>Bring your time, ideas or support to our shared purpose.</p>
+    <a href="/contact?topic=Volunteering" className="button accent home-button">Get involved</a>
+   </div>
+   <div className="home-involve-blog">
+    <p className="home-label">Stay connected</p>
+    <h3>News and stories</h3>
+    <p>Follow the foundation’s updates and perspectives.</p>
+    <a href="/blog" className="home-inline-link">Explore our blog</a>
+   </div>
+  </section>
+ </div>;
+}
