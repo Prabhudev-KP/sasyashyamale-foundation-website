@@ -14,11 +14,19 @@ const { d1, r2 } = hostingConfig;
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
+// Clean GitHub/Cloudflare builds default to a storage-free, public preview.
+// The existing Sites workflow retains its bindings on its managed checkout.
+const hostingMode = process.env.FOUNDATION_HOSTING_MODE;
+if (hostingMode && !["preview", "sites"].includes(hostingMode)) {
+  throw new Error("FOUNDATION_HOSTING_MODE must be preview or sites.");
+}
+const publicPreview = hostingMode === "preview" || (!managedLinux && hostingMode !== "sites");
 
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
-  d1_databases: d1
+  ...(publicPreview ? { vars: { FOUNDATION_PUBLIC_PREVIEW: "1" } } : {}),
+  d1_databases: !publicPreview && d1
     ? [
         {
           binding: d1,
@@ -27,7 +35,7 @@ const localBindingConfig = {
         },
       ]
     : [],
-  r2_buckets: r2
+  r2_buckets: !publicPreview && r2
     ? [
         {
           binding: r2,
@@ -54,7 +62,7 @@ export default defineConfig(async ({ command }) => {
     },
     plugins: [
       vinext(),
-      sites({ mockAuth: !managedLinux }),
+      sites({ mockAuth: !publicPreview && !managedLinux }),
       connectorPreview(),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
