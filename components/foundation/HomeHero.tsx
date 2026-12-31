@@ -7,6 +7,7 @@ import {ChevronLeft,ChevronRight,Pause,Play} from "lucide-react";
 const garden=photography["garden-livelihoods"];
 const landscape=photography["rural-landscape"];
 const slides = [
+ {file:"/images/leadership-community-hero.webp",width:2048,height:1152,label:"Leadership and community",alt:"Collage of community and leadership meetings with plants presented as gifts",credit:"Foundation photo collage",position:undefined},
  {file:"/images/home-hero.webp",width:1536,height:1024,label:"Environmental care",alt:"Illustration of hands nurturing a young tree seedling in a green woodland",credit:"AI illustration",position:undefined},
  {file:garden.src,width:garden.width,height:garden.height,label:"Community development",alt:garden.alt,credit:"Illustrative photograph",position:"70% 52%"},
  {file:landscape.src,width:landscape.width,height:landscape.height,label:"Land and water",alt:landscape.alt,credit:"Illustrative photograph",position:"60% 50%"},
