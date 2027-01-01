@@ -11,7 +11,17 @@
     "build": "node scripts/run-framework.mjs build",
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "requirements": "node scripts/check-requirements.mjs",
+    "setup": "npm run requirements && npm run install:ci && node scripts/check-requirements.mjs --installed",
+    "check": "node scripts/check-requirements.mjs --installed && tsc --noEmit",
+    "dev:preview": "node scripts/public-preview.mjs dev",
+    "build:preview": "node scripts/public-preview.mjs build",
+    "preview": "node scripts/public-preview.mjs start",
+    "test:preview": "node tests/preview-smoke.mjs",
+    "verify": "npm run check && npm run build:preview && npm run test:preview",
+    "deploy:dry-run": "node scripts/public-preview.mjs dry-run",
+    "deploy:preview": "node scripts/public-preview.mjs deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
