@@ -27,10 +27,11 @@
     "build:kv:local": "node scripts/kv-hosting.mjs local-build",
     "preview:kv": "node scripts/kv-hosting.mjs start",
     "test:kv": "node tests/kv-smoke.mjs",
-    "verify:kv": "npm run check && npm run build:kv:local && npm run test:kv",
+    "verify:kv": "npm run check && npm run build:kv:local && npm run test:kv && npm run test:accounts",
     "deploy:kv:dry-run": "node scripts/kv-hosting.mjs dry-run",
     "deploy:kv": "node scripts/kv-hosting.mjs deploy",
-    "kv:secrets": "node scripts/kv-hosting.mjs secrets"
+    "kv:secrets": "node scripts/kv-hosting.mjs secrets",
+    "test:accounts": "node tests/kv-accounts-smoke.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -1,6 +1,6 @@
 import {env} from "cloudflare:workers";
 import {CmsError,MAX_IMAGE,listKvEntries,saveKvEntry,deleteKvEntry} from "@/lib/kv-cms";
-import {cmsConfigured,cmsSession,cmsLogin,cmsLogout,sessionCookie,strictSameOrigin} from "@/lib/kv-auth";
+import {cmsConfigured,cmsIdentity,cmsLogin,cmsLogout,sessionCookie,strictSameOrigin,changeCmsPassword,revokeCmsSessions,listCmsAccounts,manageCmsAccount,requestCmsRecovery,completeCmsRecovery} from "@/lib/kv-auth";
 export const dynamic="force-dynamic";
 
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
@@ -22,21 +22,32 @@ function s(f:FormData,k:string){return String(f.get(k)||"");}
 function errorResponse(e:unknown){return e instanceof CmsError?json({error:e.message},e.status):json({error:"Storage is temporarily unavailable. Try again shortly."},503);}
 export async function GET(req:Request,{params}:{params:Promise<{action:string}>}){
  const action=(await params).action;
- if(action!=="data")return json({error:"Not found."},404);
+ if(action!=="data"&&action!=="accounts")return json({error:"Not found."},404);
  if(!cmsConfigured())return json({error:"Administrator access has not been configured."},503);
- if(!await cmsSession(req.headers.get("cookie")))return json({error:"Sign in required."},401);
- try{return json({entries:await listKvEntries()});}catch(e){return errorResponse(e);}
+ const raw=req.headers.get("cookie"),user=await cmsIdentity(raw);
+ if(!user)return json({error:"Sign in required."},401);
+ if(user.mustChange)return json({error:"Change your temporary password first."},403);
+ try{return action==="accounts"?json({accounts:await listCmsAccounts(raw)}):json({entries:await listKvEntries()});}catch(e){return errorResponse(e);}
 }
 export async function POST(req:Request,{params}:{params:Promise<{action:string}>}){
  const action=(await params).action;
  if(!strictSameOrigin(req))return json({error:"Request denied."},403);
  if(!cmsConfigured())return json({error:"Administrator access has not been configured."},503);
  try{
+  if(action==="request-recovery"||action==="complete-recovery"){
+   const form=await boundedForm(req,4096);
+   if(action==="request-recovery"){
+    await requestCmsRecovery(s(form,"email"));
+    return json({ok:true});
+   }
+   await completeCmsRecovery(s(form,"email"),s(form,"code").trim(),s(form,"newPassword"));
+   return json({ok:true},200,{"Set-Cookie":sessionCookie(req,null)});
+  }
   if(action==="login"){
-   // One approved admin account, so throttle the account independently of the submitted email.
+   // Global per-location limit protects all accounts against account-name spraying.
    if(!(await env.CMS_LOGIN_LIMITER!.limit({key:"sasya-cms-login"})).success)return json({error:"Too many sign-in attempts. Try again in a minute."},429,{"Retry-After":"60"});
    const form=await boundedForm(req,4096),email=s(form,"email"),password=s(form,"password");
-   if(email.length>200||password.length>100)return json({error:"Invalid email or password."},401);
+   if(email.length>200||password.length>128)return json({error:"Invalid email or password."},401);
    const token=await cmsLogin(email,password);
    if(!token)return json({error:"Invalid email or password."},401);
    return json({ok:true},200,{"Set-Cookie":sessionCookie(req,token)});
@@ -45,7 +56,21 @@ export async function POST(req:Request,{params}:{params:Promise<{action:string}>
    await cmsLogout(req.headers.get("cookie"));
    return json({ok:true},200,{"Set-Cookie":sessionCookie(req,null)});
   }
-  if(!await cmsSession(req.headers.get("cookie")))return json({error:"Sign in required."},401);
+  const raw=req.headers.get("cookie"),user=await cmsIdentity(raw);
+  if(!user)return json({error:"Sign in required."},401);
+  if(action==="change-password"||action==="revoke-sessions"){
+   const f=await boundedForm(req,4096);
+   if(action==="change-password")await changeCmsPassword(raw,s(f,"currentPassword"),s(f,"newPassword"));
+   else await revokeCmsSessions(raw,s(f,"currentPassword"));
+   return json({ok:true},200,{"Set-Cookie":sessionCookie(req,null)});
+  }
+  if(user.mustChange)return json({error:"Change your temporary password first."},403);
+  if(action==="account-create"||action==="account-reset"||action==="account-disable"){
+   if(user.role!=="owner")return json({error:"Owner access required."},403);
+   const f=await boundedForm(req,4096);
+   const op=action==="account-create"?"create":action==="account-reset"?"reset":"disable";
+   return json(await manageCmsAccount(raw,op,s(f,"email"),s(f,"currentPassword")));
+  }
   if(action==="save"){
    const record=await saveKvEntry(await boundedForm(req,MAX_IMAGE+128*1024));
    return json({record});

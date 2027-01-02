@@ -77,8 +77,13 @@ try{
  const logout=await post("logout");assert.match(logout.headers.get("set-cookie"),/Max-Age=0/);
  await check("/api/cms/data",401,{headers:{cookie}});
  assert.match(await (await check("/admin",200,{headers:{cookie}})).text(),/Administrator login/);
- await post("login",{email,password:"x"},401,false);
- await post("login",{email,password:"x"},401,false);
- await post("login",{email,password:"x"},429,false);
+ // Test a rapid burst, independently of the previous fixed-minute window.
+ let throttled=false;
+ for(let i=0;i<7;i++){
+  const r=await mf.dispatchFetch(origin+"/api/cms/login",{method:"POST",headers:{origin,"content-type":"application/x-www-form-urlencoded"},body:"email=qa%40example.invalid&password=x"});
+  assert.ok(r.status===401||r.status===429);
+  if(r.status===429){throttled=true;console.log("429 /api/cms/login");break;}
+ }
+ assert.ok(throttled,"The configured limiter must block a rapid login burst.");
  console.log("PASS: server-side login, session revocation, rate limiting, private drafts, real binary KV uploads, publish/edit/delete, no D1/R2 or GitHub writes.");
 }finally{await mf.dispose();}
