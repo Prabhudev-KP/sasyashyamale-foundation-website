@@ -19,9 +19,10 @@
     "build:preview": "node scripts/public-preview.mjs build",
     "preview": "node scripts/public-preview.mjs start",
     "test:preview": "node tests/preview-smoke.mjs",
-    "verify": "npm run check && npm run build:preview && npm run test:preview",
+    "verify": "npm run check && npm run test:cms && npm run build:preview && npm run test:preview",
     "deploy:dry-run": "node scripts/public-preview.mjs dry-run",
-    "deploy:preview": "node scripts/public-preview.mjs deploy"
+    "deploy:preview": "node scripts/public-preview.mjs deploy",
+    "test:cms": "node --experimental-strip-types tests/github-cms.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

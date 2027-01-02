@@ -1,6 +1,6 @@
 # Build, local testing and hosting
 
-This guide builds the repository's **read-only public preview**. No database, storage bucket, private records, admin account or API key is needed for local development, compilation or a deployment dry run. Real hosting deployment requires authorization to the hosting account; it is never performed by setup, build or verify.
+This guide builds the repository's **storage-free public test site**. No database, storage bucket, private records, admin account or API key is needed for local development, compilation or a deployment dry run. The GitHub CMS at /admin supports disposable browser-only test edits without any credentials; permanent edits require the operator's repository-scoped GitHub token. See [CMS.md](CMS.md). Real hosting deployment requires authorization to the hosting account; it is never performed by setup, build or verify.
 
 ## 1. Requirements
 
@@ -104,4 +104,4 @@ Other hosting providers must support this Worker runtime or provide a compatible
 
 ## 6. Security boundary
 
-The public preview disables administration, real database access, document access and enquiry submission. Use dummy details for testing. Production identity, storage, admin access and other private deployment settings must be configured separately by an authorized operator. Do not commit credentials, access tokens, private records or local environment files. Generated builds, dependency folders and local environment files are excluded from version control.
+The public preview enables the GitHub public-content editor while disabling database administration, real database access, document access and enquiry submission. Use dummy details for testing. Production identity, storage, admin access and other private deployment settings must be configured separately by an authorized operator. Do not commit credentials, access tokens, private records or local environment files. Generated builds, dependency folders and local environment files are excluded from version control.
