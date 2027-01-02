@@ -1,6 +1,6 @@
 # Build, local testing and hosting
 
-This guide builds the repository's **storage-free public test site**. No database, storage bucket, private records, admin account or API key is needed for local development, compilation or a deployment dry run. The GitHub CMS at /admin supports disposable browser-only test edits without any credentials; permanent edits require the operator's repository-scoped GitHub token. See [CMS.md](CMS.md). Real hosting deployment requires authorization to the hosting account; it is never performed by setup, build or verify.
+This guide builds the repository's **storage-free public test site**. No database, storage bucket, private records, admin account or API key is needed for local development, compilation or a deployment dry run. For the authenticated, persistent KV admin panel, use the separate local and Cloudflare setup in [CMS.md](CMS.md). Real hosting deployment requires authorization to the hosting account; it is never performed by setup, build or verify.
 
 ## 1. Requirements
 
@@ -94,7 +94,11 @@ npm run deploy:preview -- --name YOUR_WORKER_NAME
 
 Other hosting providers must support this Worker runtime or provide a compatible framework adapter. Static-only file hosting is not supported by this build. The local commands can still be used to test the site without any hosting account.
 
-## 5. Troubleshooting
+## 5. KV CMS hosting
+
+For direct public-content uploads, follow [CMS.md](CMS.md). The storage-free build intentionally does not enable the admin login. Use npm run verify:kv for the full local KV test and npm run build:kv with CMS_KV_NAMESPACE_ID for the real Worker.
+
+## 6. Troubleshooting
 
 - If npm cannot find package.json, change to the repository root.
 - If Node is too old, upgrade it and restart your terminal.
@@ -102,6 +106,6 @@ Other hosting providers must support this Worker runtime or provide a compatible
 - If the port is occupied, stop the previous local server and restart.
 - If the deployment guard rejects a configuration, rebuild with npm run build:preview. Never disable the guard to deploy a managed/private configuration.
 
-## 6. Security boundary
+## 7. Security boundary
 
-The public preview enables the GitHub public-content editor while disabling database administration, real database access, document access and enquiry submission. Use dummy details for testing. Production identity, storage, admin access and other private deployment settings must be configured separately by an authorized operator. Do not commit credentials, access tokens, private records or local environment files. Generated builds, dependency folders and local environment files are excluded from version control.
+The storage-free preview disables administration, database and document access, and enquiry submission. The KV build enables server-authenticated public-content management only after configuration. Use dummy details for testing. Production identity, storage, admin access and other private deployment settings must be configured separately by an authorized operator. Do not commit credentials, access tokens, private records or local environment files. Generated builds, dependency folders and local environment files are excluded from version control.

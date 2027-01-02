@@ -23,7 +23,16 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const response = runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const path = new URL(request.url).pathname;
+    if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/cms/")) {
+      return Promise.resolve(response).then((result) => {
+        const headers = new Headers(result.headers);
+        headers.set("Cache-Control", "private, no-store, max-age=0");
+        return new Response(result.body, { status: result.status, statusText: result.statusText, headers });
+      });
+    }
+    return response;
   },
 };
 

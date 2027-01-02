@@ -17,15 +17,19 @@ const managedLinux = readExecutionProfile() === "managed-linux";
 // Clean GitHub/Cloudflare builds default to a storage-free, public preview.
 // The existing Sites workflow retains its bindings on its managed checkout.
 const hostingMode = process.env.FOUNDATION_HOSTING_MODE;
-if (hostingMode && !["preview", "sites"].includes(hostingMode)) {
-  throw new Error("FOUNDATION_HOSTING_MODE must be preview or sites.");
+if (hostingMode && !["preview", "sites", "kv"].includes(hostingMode)) {
+  throw new Error("FOUNDATION_HOSTING_MODE must be preview, kv or sites.");
 }
-const publicPreview = hostingMode === "preview" || (!managedLinux && hostingMode !== "sites");
+const kvMode = hostingMode === "kv";
+const kvId = process.env.CMS_KV_NAMESPACE_ID;
+if (kvMode && !/^[a-f0-9]{32}$/.test(kvId || "")) throw new Error("Set CMS_KV_NAMESPACE_ID to a valid KV namespace ID.");
+const publicPreview = kvMode || hostingMode === "preview" || (!managedLinux && hostingMode !== "sites");
 
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
-  ...(publicPreview ? { vars: { FOUNDATION_PUBLIC_PREVIEW: "1" } } : {}),
+  ...(publicPreview ? { vars: { FOUNDATION_PUBLIC_PREVIEW: "1", ...(kvMode ? { FOUNDATION_KV_CMS: "1" } : {}) } } : {}),
+  ...(kvMode ? { kv_namespaces: [{ binding: "CMS_KV", id: kvId! }], ratelimits: [{ name: "CMS_LOGIN_LIMITER", namespace_id: "54823719", simple: { limit: 5, period: 60 as const } }] } : {}),
   d1_databases: !publicPreview && d1
     ? [
         {

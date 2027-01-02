@@ -1,1 +1,1 @@
-declare namespace Cloudflare { interface Env { DB?: D1Database; BUCKET?: R2Bucket; ADMIN_EMAILS?: string; FOUNDATION_PUBLIC_PREVIEW?: string; } }
+declare namespace Cloudflare { interface Env { DB?: D1Database; BUCKET?: R2Bucket; ADMIN_EMAILS?: string; FOUNDATION_PUBLIC_PREVIEW?: string; FOUNDATION_KV_CMS?: string; FOUNDATION_DATABASE_ADMIN?: string; CMS_KV?: KVNamespace; CMS_LOGIN_LIMITER?: RateLimit; CMS_ADMIN_EMAIL?: string; CMS_AUTH_KEY?: string; CMS_PASSWORD_VERIFIER?: string; } }

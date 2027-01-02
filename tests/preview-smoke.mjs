@@ -17,17 +17,12 @@ try{
  for(const route of ['/','/about','/initiatives','/gallery','/partners','/blog','/contact','/privacy','/admin']) {
   const r=await check(route,200);const html=await r.text();
   if(route==='/contact')assert.match(html,/Test deployment: use dummy details only/);
-  if(route==='/admin')assert.match(html,/GitHub content management/);
+  if(route==='/admin')assert.match(html,/Administrator login/);
   if(route==='/gallery')assert.match(html,/photography\//);
  }
  const databaseAdmin=await check('/admin/database',200);assert.match(await databaseAdmin.text(),/Database administration is disabled/);
- const manifest=JSON.parse(await fs.readFile('content/github-cms.json','utf8'));
- for(const item of manifest.entries){
-  const list=await check(item.kind==='gallery'?'/gallery':'/blog',200);
-  const html=await list.text();assert.ok(html.includes(item.id)||html.includes(item.title.replace(/&/g,'&amp;')));
-  if(item.asset)assert.ok((await fs.stat(path.join('dist/client',item.asset.slice(1)))).isFile());
-  if(item.kind==='blog'){const article=await check('/blog/'+item.id,200);assert.match(await article.text(),/<h1/);}
- }
+ await check('/api/cms/data',503,{headers});
+ await check('/api/cms/login',503,{method:'POST',headers:{...headers,origin:'http://localhost'},body:new URLSearchParams()});
  await check('/api/admin/data',403,{headers});
  await check('/api/admin/save',403,{method:'POST',headers});
  await check('/api/documents/no-doc',403,{headers});

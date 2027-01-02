@@ -1,4 +1,0 @@
-.cms-connect{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:16px}
-.cms-connect label{flex:1;min-width:min(100%,220px)}
-.cms-connect .text-link{padding:10px 0}
-@media(max-width:640px){.cms-connect{align-items:stretch;flex-direction:column}.cms-connect label{min-width:0}}
