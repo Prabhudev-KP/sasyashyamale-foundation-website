@@ -96,3 +96,14 @@ KV's free plan has usage/storage limits (including 1 GB storage, 100,000 reads/d
 Records and image bytes are stored separately in the namespace, keyed by unique IDs with a status and timestamps. The app does not store plaintext passwords or GitHub tokens, and no sensitive credentials are in the repository. Use HTTPS and rotate the website password and authentication key if exposed. A ten-digit numeric password is a temporary testing choice; switch to a longer password or a managed identity provider with MFA before production. Changing the authentication key invalidates old sessions and requires staff password recovery or owner resets. KV-backed credential changes, session revocation, blocked accounts and recovery-code consumption are eventually consistent, not globally atomic. A prior credential or recovery code can remain usable at a stale location temporarily; avoid concurrent password resets, and migrate authentication to transactional storage or a managed identity provider before production. Delete/rotate old credentials securely. Keep a copy of the generated secret file in a secure owner-controlled location or regenerate credentials to reset the password.
 
 For later production: export/migrate KV content to D1 and R2, implement verified production identity and server-side authorization, backups, stronger upload controls and anti-spam. The original D1/R2 implementation remains in source but database administration is explicitly disabled unless the separate production flag and proper verified identity are configured. Never enable the original identity-header backend on an untrusted public origin. The ChatGPT Sites preview does not have the user's Cloudflare KV namespace; use local testing or the actual Cloudflare Worker.
+
+
+## Troubleshooting an active Worker showing "owner must finish the one-time setup"
+
+The wording means the protected login has failed its runtime readiness checks; missing email-recovery settings do not block login. On the existing Worker, open Logs / Live logs and refresh /admin, or run the following from the project root after a successful KV build:
+
+```sh
+npx wrangler tail --name YOUR_EXISTING_WORKER_NAME --config dist/server/wrangler.json
+```
+
+Look for the `[cms-config]` warning (emitted at most once per 30 seconds per Worker isolate). It names missing/invalid required bindings or secret formats only; it does not log credential values, namespace IDs, passwords or emails. Keep the actual user password and existing credential file; if required secrets were lost during a deployment, re-upload the same matching file using npm run kv:secrets. Do not regenerate or delete accounts or recreate KV just to diagnose the issue.

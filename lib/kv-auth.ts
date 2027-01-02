@@ -1,5 +1,5 @@
 import {env} from "cloudflare:workers";
-import {CmsError,kvAvailable} from "@/lib/kv-cms";
+import {CmsError} from "@/lib/kv-cms";
 
 const COOKIE="sasya_cms_session",SESSION_SECONDS=4*60*60;
 const secretPattern=/^[A-Za-z0-9_-]{43}$/;
@@ -16,13 +16,32 @@ type Session={email:string;revision:string;role:CmsRole};
 function base64url(raw:Uint8Array){return btoa(String.fromCharCode(...raw)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");}
 function fromBase64(value:string){return Uint8Array.from(atob(value.replaceAll("-","+").replaceAll("_","/")+"="),c=>c.charCodeAt(0));}
 function randomToken(){return base64url(crypto.getRandomValues(new Uint8Array(32)));}
+// Only configuration names and error codes, never binding values, credentials or IDs.
+export function cmsConfigIssues():string[]{
+ const issues:string[]=[];
+ if(env.FOUNDATION_KV_CMS!=="1")issues.push("FOUNDATION_KV_CMS missing or not string 1");
+ if(!env.CMS_KV)issues.push("CMS_KV binding missing");
+ if(env.DB||env.BUCKET)issues.push("Unexpected legacy DB/BUCKET binding in KV mode");
+ if(!env.CMS_LOGIN_LIMITER)issues.push("CMS_LOGIN_LIMITER binding missing");
+ const email=env.CMS_ADMIN_EMAIL,key=env.CMS_AUTH_KEY,verifier=env.CMS_PASSWORD_VERIFIER;
+ if(typeof email!=="string"||!emailPattern.test(email.trim()))issues.push("CMS_ADMIN_EMAIL missing or invalid");
+ if(typeof key!=="string"||!secretPattern.test(key))issues.push("CMS_AUTH_KEY missing or invalid format (expected 43 base64url characters)");
+ if(typeof verifier!=="string"||!secretPattern.test(verifier))issues.push("CMS_PASSWORD_VERIFIER missing or invalid format (expected 43 base64url characters)");
+ return issues;
+}
 function config():Config|null{
- const email=env.CMS_ADMIN_EMAIL?.trim().toLowerCase();
- const key=env.CMS_AUTH_KEY,verifier=env.CMS_PASSWORD_VERIFIER;
- if(!kvAvailable()||!env.CMS_LOGIN_LIMITER||!email||!emailPattern.test(email)||!key||!verifier||!secretPattern.test(key)||!secretPattern.test(verifier))return null;
- return {email,key,verifier};
+ if(cmsConfigIssues().length)return null;
+ return {email:env.CMS_ADMIN_EMAIL!.trim().toLowerCase(),key:env.CMS_AUTH_KEY!,verifier:env.CMS_PASSWORD_VERIFIER!};
 }
 export function cmsConfigured(){return Boolean(config());}
+let lastConfigWarning=0;
+export function reportCmsConfigIssues(){
+ const issues=cmsConfigIssues();
+ if(issues.length&&Date.now()-lastConfigWarning>=30000){
+  lastConfigWarning=Date.now();
+  console.warn("[cms-config] Admin login disabled:",issues.join("; "));
+ }
+}
 function requiredConfig(){const c=config();if(!c)throw new CmsError(503,"Administrator access has not been configured.");return c;}
 function ns(){return env.CMS_KV!;}
 async function hmacKey(key:string){return crypto.subtle.importKey("raw",fromBase64(key),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);}
