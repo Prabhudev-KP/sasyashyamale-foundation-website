@@ -14,7 +14,17 @@ See [BUILD.md](BUILD.md) for prerequisites, dependency installation, optional VS
 
 Quick start (from the repository root):
 
+
+
 ```sh
+cd sasyashyamale-foundation-website
+npm ci
+npm run dev
+
+npm run build
+npm run start
+
+
 npm run setup
 npm run dev:preview
 ```
